@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Azure Load Balancer Simulator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="strip band"><div class="wrap">
+  <div class="row">
+    <div><h1>Azure Load Balancer Simulator</h1>
+    <p id="sub"></p></div>
+    <div class="kpis">
+      <div class="kpi"><b id="kTime">0s</b><span>sim time</span></div>
+      <div class="kpi"><b id="kActive">0</b><span>active</span></div>
+      <div class="kpi"><b id="kHealthy">0/0</b><span>healthy backends</span></div>
+      <div class="kpi"><b id="kFail">0</b><span>failed requests</span></div>
+    </div>
+  </div>
+  <nav class="tabs" id="tabs" aria-label="Azure service"></nav>
+</div></div>
+
+<main class="band"><div class="wrap">
+  <div class="top">
+    <div class="fig" id="fig"><svg id="svg" aria-label="Topology"></svg></div>
+    <aside class="panel">
+      <p class="about" id="about"></p>
+      <h2>Routing rule</h2>
+      <div class="f" data-for="lb"><label for="mode">Session persistence</label>
+        <select id="mode"><option value="5">None (5-tuple hash)</option><option value="2">Client IP (2-tuple)</option><option value="3">Client IP and protocol (3-tuple)</option></select></div>
+      <div class="f" data-for="agw"><label for="api">Requests to /api/* <output id="apiO"></output></label><input type="range" id="api" min="0" max="100" step="5" value="30">
+        <label class="chk" for="aff"><input type="checkbox" id="aff"> Cookie-based affinity</label></div>
+      <div class="f" data-for="afd"><label for="sens">Latency sensitivity <output id="sensO"></output></label><input type="range" id="sens" min="0" max="300" step="5" value="50">
+        <p class="hint">Origins within this many ms of the fastest one share traffic by weight.</p></div>
+      <div class="f" data-for="tm"><label for="tmm">Routing method</label>
+        <select id="tmm"><option value="performance">Performance</option><option value="weighted">Weighted</option><option value="priority">Priority</option></select>
+        <label for="ttl">DNS TTL <output id="ttlO"></output></label><input type="range" id="ttl" min="0" max="300" step="5" value="60"></div>
+      <p class="hint" id="ruleHint"></p>
+      <div class="f"><label for="rate">New requests per second <output id="rateO"></output></label><input type="range" id="rate" min="0.5" max="12" step="0.5" value="4"></div>
+      <div class="f"><label for="clients">Clients <output id="clientsO"></output></label><input type="range" id="clients" min="1" max="6" step="1" value="6"></div>
+      <h2>Health probe</h2>
+      <div class="f"><label for="interval">Interval <output id="intervalO"></output></label><input type="range" id="interval" min="5" max="120" step="5" value="5"></div>
+      <div class="f"><label for="thresh">Failures before unhealthy <output id="threshO"></output></label><input type="range" id="thresh" min="1" max="6" step="1" value="2"></div>
+      <h2>Simulation</h2>
+      <div class="f"><label for="speed">Speed <output id="speedO"></output></label><input type="range" id="speed" min="0.5" max="10" step="0.5" value="3"></div>
+      <div class="btns">
+        <button class="pri" id="pause">Pause</button>
+        <button id="addB">Add backend</button>
+        <button id="outage">Outage</button>
+        <button id="appFail">Break app</button>
+        <button id="recover">Recover all</button>
+        <button id="reset">Reset counts</button>
+      </div>
+    </aside>
+  </div>
+
+  <div class="lower">
+    <section class="sec">
+      <div class="sechd"><h2 id="poolTitle">Numbers by backend</h2><span class="hint">Bar = actual share, tick = expected share</span></div>
+      <div class="scroll"><table><thead id="thead"></thead><tbody id="pool"></tbody></table></div>
+    </section>
+    <section class="sec">
+      <div class="sechd"><h2>Request and probe log</h2><span class="hint">Newest first</span></div>
+      <ul class="log" id="log"></ul>
+    </section>
+  </div>
+</div></main>
+<footer class="band"><div class="wrap">Simplified model. Load Balancer uses an FNV hash of the tuple over the healthy list (Azure's real hash is internal but behaves the same way: stable per tuple). Latencies are rough round-trip figures from each client geography to each region. Backends keep receiving traffic until probes mark them down, so a short interval and low threshold fail over faster. Basic Load Balancer SKU was retired on 30 Sep 2025.</div></footer>
+
+<script src="script.js"></script>
+</body>
+</html>
